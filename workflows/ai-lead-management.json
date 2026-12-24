@@ -1,0 +1,740 @@
+{
+  "name": "AI Lead Management System",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Course Enquiry Form",
+        "formDescription": "Interested in our courses? Share your details and our admissions team will contact you with the right course.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "Your full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone Number",
+              "placeholder": "10-digit mobile number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "you@example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Current Status",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "School Student"
+                  },
+                  {
+                    "option": "College Student"
+                  },
+                  {
+                    "option": "Graduate"
+                  },
+                  {
+                    "option": "Working Professional"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Course Interested",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Python"
+                  },
+                  {
+                    "option": "Web Development"
+                  },
+                  {
+                    "option": "AI & ML"
+                  },
+                  {
+                    "option": "Data Analytics"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Budget",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Below 5,000"
+                  },
+                  {
+                    "option": "5,000 - 10,000"
+                  },
+                  {
+                    "option": "10,000 - 25,000"
+                  },
+                  {
+                    "option": "25,000+"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "When do you want to start?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "This week"
+                  },
+                  {
+                    "option": "This month"
+                  },
+                  {
+                    "option": "In 1-3 months"
+                  },
+                  {
+                    "option": "Just exploring"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "placeholder": "Anything you want us to know (optional)"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Send enquiry"
+        }
+      },
+      "id": "272e1871-2e54-5e21-8e87-9f5dc0e1b67d",
+      "name": "Course enquiry form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "fd858f4f-ccf7-5b8a-a176-1a4cebd366a6"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/PASTE_YOUR_SHEET_ID_HERE/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Email",
+              "lookupValue": "={{ $json.Email.trim().toLowerCase() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3988d4c8-54af-5efd-b057-af952fdce944",
+      "name": "Find existing lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        300
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aef8c6b6-9b97-5456-8032-5c655b97473b",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "6213b6cc-4111-5b71-9e25-707a284ce617",
+      "name": "New lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "We already have your enquiry",
+        "completionMessage": "=Thanks {{ $('Course enquiry form').item.json.Name }}! An enquiry with this email is already with us. Our team will call you soon.",
+        "options": {}
+      },
+      "id": "5406d84d-590a-5397-86c4-3905952c0b26",
+      "name": "Already registered",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        720,
+        520
+      ],
+      "webhookId": "091cbdd6-77cd-5eb9-9f81-f4df4f3f2d74"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Score this enquiry.\n\nName: {{ $('Course enquiry form').item.json.Name }}\nCurrent status: {{ $('Course enquiry form').item.json['Current Status'] }}\nCourse: {{ $('Course enquiry form').item.json['Course Interested'] }}\nBudget (INR): {{ $('Course enquiry form').item.json.Budget }}\nWants to start: {{ $('Course enquiry form').item.json['When do you want to start?'] }}\nMessage: {{ $('Course enquiry form').item.json.Message || '(none)' }}\nToday: {{ $now.setZone('Asia/Kolkata').toFormat('cccc, d LLLL yyyy') }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the admissions assistant of a coding institute in India.\nYou score course enquiries so the team calls the best leads first.\n\nRules:\n- HOT: wants to start this week or this month AND the budget fits the course (score 75-100).\n- WARM: interested, but start date is later, or budget is a bit low, or details are unclear (score 40-74).\n- COLD: just exploring, or budget clearly too low, or the message looks like spam or a test (score 0-39).\n- Course fees for reference: Python 5,000-10,000; Web Development 10,000-25,000; AI & ML 25,000+; Data Analytics 10,000-25,000 (INR).\n- reason: one short sentence a counsellor can read in 5 seconds.\n- next_action: one concrete step with a time, for example \"Call today before 6 PM and share the AI & ML batch dates.\"\n- Never invent facts that are not in the enquiry. Write in simple English."
+            }
+          ]
+        }
+      },
+      "id": "71047518-10a2-5ec0-860e-c590b82d27b9",
+      "name": "AI lead scoring",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        720,
+        200
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "03073abc-b75d-5fe2-92e1-af1cc975b437",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        640,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"lead_status\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"HOT\",\n        \"WARM\",\n        \"COLD\"\n      ]\n    },\n    \"lead_score\": {\n      \"type\": \"number\",\n      \"description\": \"0 to 100\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    },\n    \"next_action\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"lead_status\",\n    \"lead_score\",\n    \"reason\",\n    \"next_action\"\n  ]\n}"
+      },
+      "id": "65f152e9-b8f8-5ef3-84f8-b5c566111179",
+      "name": "Lead score format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        820,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:3b",
+        "options": {
+          "temperature": 0.2,
+          "format": "json"
+        }
+      },
+      "id": "3708f6ad-d363-5075-8693-133d3c730367",
+      "name": "Ollama Chat Model (optional)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        640,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7d328b3-078e-555f-8e3b-153773cec0d4",
+              "name": "output",
+              "value": "={{ { lead_status: 'REVIEW', lead_score: 0, reason: 'AI was not available, check this lead by hand.', next_action: 'Call the student today and qualify manually.' } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c308a96d-fbc5-5b5e-9308-86422dba83dd",
+      "name": "AI not available",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1000,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f239603f-c8c8-5955-a7d0-ed55da358012",
+              "name": "Submitted At",
+              "value": "={{ $now.setZone('Asia/Kolkata').toFormat('dd-MM-yyyy HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "4441e67b-b350-582d-bf82-dff435a7c377",
+              "name": "Name",
+              "value": "={{ $('Course enquiry form').item.json.Name.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "40f6620d-e2fe-5682-9869-5af268004354",
+              "name": "Phone",
+              "value": "={{ String($('Course enquiry form').item.json['Phone Number']).replace(/\\D/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "83b9f800-24be-5ca0-a541-6e1a6d4d4acb",
+              "name": "Email",
+              "value": "={{ $('Course enquiry form').item.json.Email.trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "ea2fe755-a415-5d1c-b42f-cb460c31983b",
+              "name": "Current Status",
+              "value": "={{ $('Course enquiry form').item.json['Current Status'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a82a5951-26f8-5c27-9762-bda430ac7ca0",
+              "name": "Course",
+              "value": "={{ $('Course enquiry form').item.json['Course Interested'] }}",
+              "type": "string"
+            },
+            {
+              "id": "e3155bf1-85bd-5069-8924-27188771e046",
+              "name": "Budget",
+              "value": "={{ $('Course enquiry form').item.json.Budget }}",
+              "type": "string"
+            },
+            {
+              "id": "acd3c82b-429a-5065-9d2a-d58a3db2b66d",
+              "name": "Start",
+              "value": "={{ $('Course enquiry form').item.json['When do you want to start?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a8fd16e4-03cd-5ea6-8ce4-f4365cdf945f",
+              "name": "Message",
+              "value": "={{ $('Course enquiry form').item.json.Message || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "b55e9a0a-8ce2-5d31-93b4-bb6d389eb201",
+              "name": "Lead Status",
+              "value": "={{ $json.output?.lead_status || 'REVIEW' }}",
+              "type": "string"
+            },
+            {
+              "id": "a52193e0-9fee-5bda-906a-be746e170df1",
+              "name": "Lead Score",
+              "value": "={{ $json.output?.lead_score ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "dc9738ad-cb06-57a1-b85f-389c2081d806",
+              "name": "Reason",
+              "value": "={{ $json.output?.reason || 'AI answer was empty, check this lead by hand.' }}",
+              "type": "string"
+            },
+            {
+              "id": "6c2cd70d-26bf-5711-93c4-829ea5d7118b",
+              "name": "Next Action",
+              "value": "={{ $json.output?.next_action || 'Call the student today and qualify manually.' }}",
+              "type": "string"
+            },
+            {
+              "id": "755bfea0-71cc-52e9-82fe-64bc14e16a57",
+              "name": "Follow-up",
+              "value": "Pending",
+              "type": "string"
+            },
+            {
+              "id": "dbb62316-10f2-5c3e-a1a9-086733fdca14",
+              "name": "Source",
+              "value": "Website form",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4f609ab1-814e-528f-9cca-18fc4cf9c0c8",
+      "name": "Prepare row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/PASTE_YOUR_SHEET_ID_HERE/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "5e468b58-8505-57a5-b3fe-9f2a6666a6e5",
+      "name": "Save lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1420,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a88eb4c7-975a-5e00-a9a8-25b6edee553d",
+              "leftValue": "={{ $('Prepare row').item.json['Lead Status'] }}",
+              "rightValue": "HOT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "c756d9b9-bd91-5952-a0f9-22248c5ed49d",
+      "name": "Is it HOT?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1640,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "admissions@example.com",
+        "subject": "=HOT lead: {{ $('Prepare row').item.json.Name }} ({{ $('Prepare row').item.json.Course }})",
+        "emailType": "text",
+        "message": "={{ $('Prepare row').item.json.Name }} wants {{ $('Prepare row').item.json.Course }} and can start {{ $('Prepare row').item.json.Start.toLowerCase() }}.\n\nPhone: {{ $('Prepare row').item.json.Phone }}\nEmail: {{ $('Prepare row').item.json.Email }}\nBudget: {{ $('Prepare row').item.json.Budget }}\n\nWhy HOT: {{ $('Prepare row').item.json.Reason }}\nNext step: {{ $('Prepare row').item.json['Next Action'] }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f4825fd6-70d0-5f11-8c29-4004ee95858f",
+      "name": "Email the team (turn on)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1860,
+        80
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Thank you!",
+        "completionMessage": "=Thanks {{ $('Prepare row').item.json.Name }}! We got your enquiry for {{ $('Prepare row').item.json.Course }}. Our admissions team will call you within 24 hours.",
+        "options": {}
+      },
+      "id": "2860b05c-482a-589e-b14d-54e8c25ec59c",
+      "name": "Thank you",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        300
+      ],
+      "webhookId": "2448c0b0-2a6e-5dcf-bae9-f4e20b098474"
+    },
+    {
+      "parameters": {
+        "content": "## AI Lead Management System\n\n**Set up once (5 min):**\n1. Make a Google Sheet from `sheet-template/leads-template.csv`, name the tab **Leads**.\n2. In **Find existing lead** and **Save lead**: pick your Google Sheets credential and paste your sheet URL.\n3. In **Google Gemini Chat Model**: add your free Gemini API key.\n4. Click **Execute workflow**, fill the form, check the sheet.\n5. **Publish**, then share the **Production URL** of the form.\n\nFull guide: README on GitHub.",
+        "height": 520,
+        "width": 360,
+        "color": 4
+      },
+      "id": "c57e942e-de27-5c1a-89da-e0acda3a6335",
+      "name": "Note: setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stop duplicates\nWe look for the email in the sheet first.\n**Always Output Data** is ON in *Find existing lead*, so the flow keeps going when nothing is found.",
+        "height": 200,
+        "width": 400,
+        "color": 7
+      },
+      "id": "70c709a1-cbdb-5b16-be2b-839876803647",
+      "name": "Note: duplicates",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### AI scores the lead\nHOT / WARM / COLD + score + reason + next step, in a fixed JSON format.\nIf the AI fails twice, the lead is still saved with status **REVIEW** (red path).\n\n**Want free local AI?** Start Ollama (see README), drag the Ollama node's output onto the chain's **Model** input and remove Gemini.",
+        "height": 280,
+        "width": 520,
+        "color": 6
+      },
+      "id": "4083e2f4-db95-526c-b2be-40a27fe5d770",
+      "name": "Note: AI",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Email for HOT leads\nThis Gmail node is **off**. Add a Gmail credential, change the address, then right-click > **Activate**.",
+        "height": 200,
+        "width": 380,
+        "color": 7
+      },
+      "id": "a8386f6d-d995-5aa6-9c65-8df1693bce7e",
+      "name": "Note: alert",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "Course enquiry form": {
+      "main": [
+        [
+          {
+            "node": "Find existing lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find existing lead": {
+      "main": [
+        [
+          {
+            "node": "New lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New lead?": {
+      "main": [
+        [
+          {
+            "node": "AI lead scoring",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Already registered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI lead scoring",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead score format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI lead scoring",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI lead scoring": {
+      "main": [
+        [
+          {
+            "node": "Prepare row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI not available",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI not available": {
+      "main": [
+        [
+          {
+            "node": "Prepare row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare row": {
+      "main": [
+        [
+          {
+            "node": "Save lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save lead": {
+      "main": [
+        [
+          {
+            "node": "Is it HOT?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it HOT?": {
+      "main": [
+        [
+          {
+            "node": "Email the team (turn on)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Thank you",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email the team (turn on)": {
+      "main": [
+        [
+          {
+            "node": "Thank you",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

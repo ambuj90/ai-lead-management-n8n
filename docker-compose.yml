@@ -1,0 +1,57 @@
+# AI Lead Management System - n8n on your own computer
+#
+# Start n8n only (Gemini as the AI, recommended):
+#   docker compose up -d
+#
+# Start n8n + Ollama (free local AI, no API key, needs 8 GB+ RAM):
+#   docker compose --profile ollama up -d
+#   docker compose exec ollama ollama pull llama3.2:3b
+#
+# Share your form on the internet for a demo (free Cloudflare quick tunnel):
+#   docker compose --profile tunnel up -d
+#   docker compose logs cloudflared     <- copy the https://....trycloudflare.com URL
+#
+# n8n opens at http://localhost:5678
+
+services:
+  n8n:
+    image: n8nio/n8n:2.50.20
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      # Schedules, "Submitted At" and the AI prompt all use Indian time.
+      - GENERIC_TIMEZONE=${TIMEZONE:-Asia/Kolkata}
+      - TZ=${TIMEZONE:-Asia/Kolkata}
+      # Keep this key the same forever, or saved credentials can't be opened.
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      # The address people use to open your form (change it when you use the tunnel).
+      - WEBHOOK_URL=${N8N_PUBLIC_URL:-http://localhost:5678/}
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    profiles: ["ollama"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://n8n:5678
+    depends_on:
+      - n8n
+
+volumes:
+  n8n_data:
+  ollama_data:
