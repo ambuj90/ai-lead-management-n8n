@@ -194,14 +194,14 @@ Open **AI lead scoring** and edit the system message (course fees, what counts a
 | Sign-in expired after a week | Google testing mode | Open the credential, sign in again |
 | Row is saved but some columns are empty | Header spelled differently | Use the exact headers from `leads-template.csv` |
 | Every lead says REVIEW | Gemini key wrong or daily limit reached | Check the credential, see the error in **Executions** |
-| Gemini model not found | Model name changed | In *Google Gemini Chat Model* pick another model from the list |
+| Every lead says REVIEW and the error says *model ... is no longer available* | Google retires older Gemini models for new keys | In *Google Gemini Chat Model* pick a newer model from the list (the workflows use `gemini-3.5-flash-lite`, tested 24 Dec 2026) |
 | Ollama "connection refused" | Base URL is localhost | Use `http://ollama:11434` |
 | Schedule / time is wrong | Timezone | Keep `TIMEZONE=Asia/Kolkata` in `.env` |
 | Shared link doesn't open | Test URL shared, or not published | Publish, share the Production URL |
 
 ## How it was tested
 
-Tested on **n8n 2.50.20** with stand-ins for Google Sheets and the Gemini API (`test/`): HOT, WARM and COLD leads, the same email twice (different case), the AI failing (retry, then REVIEW), Indian time format, the thank-you and "already registered" pages, and the chat assistant reading the sheet. **14 of 14 checks pass.** Run it once with your own Google account and Gemini key before you rely on it.
+Tested on **n8n 2.50.20** with stand-ins for Google Sheets and the Gemini API (`test/`): HOT, WARM and COLD leads, the same email twice (different case), the AI failing (retry, then REVIEW), Indian time format, the thank-you and "already registered" pages, and the chat assistant reading the sheet. **14 of 14 checks pass.** Also run once on a real Mac (M4) with real Google Sheets and a real Gemini key on 24 Dec 2026: a HOT lead (score 95), a COLD test lead and a duplicate email all behaved as expected.
 
 To run the tests yourself you need Node 24 and n8n 2.50.x; see `test/restart.sh` and `test/run_tests.py`.
 

@@ -181,7 +181,7 @@ link("New lead?", "AI lead scoring", out=0)
 
 nodes1.append(node("Google Gemini Chat Model", "@n8n/n8n-nodes-langchain.lmChatGoogleGemini", 1,
                    [640, 440], {
-                       "modelName": "models/gemini-2.5-flash",
+                       "modelName": "models/gemini-3.5-flash-lite",
                        "options": {"temperature": 0.2},
                    }))
 link("Google Gemini Chat Model", "AI lead scoring", kind="ai_languageModel")
@@ -325,7 +325,7 @@ nodes2.append(node("Lead assistant", "@n8n/n8n-nodes-langchain.agent", 2.2, [260
 }))
 link2("Chat with your leads", "Lead assistant")
 nodes2.append(node("Google Gemini Chat Model", "@n8n/n8n-nodes-langchain.lmChatGoogleGemini", 1,
-                   [120, 520], {"modelName": "models/gemini-2.5-flash", "options": {"temperature": 0.2}}))
+                   [120, 520], {"modelName": "models/gemini-3.5-flash-lite", "options": {"temperature": 0.2}}))
 link2("Google Gemini Chat Model", "Lead assistant", kind="ai_languageModel")
 nodes2.append(node("Remember last 10 messages", "@n8n/n8n-nodes-langchain.memoryBufferWindow", 1.3,
                    [300, 520], {"contextWindowLength": 10}))
