@@ -163,7 +163,7 @@ nodes1.append(node("New lead?", "n8n-nodes-base.if", 2.2, [480, 300], {
 }))
 link("Find existing lead", "New lead?")
 
-nodes1.append(node("Already registered", "n8n-nodes-base.form", 1, [720, 520], {
+nodes1.append(node("Already registered", "n8n-nodes-base.form", 1, [760, 660], {
     "operation": "completion",
     "completionTitle": "We already have your enquiry",
     "completionMessage": "=Thanks {{ " + f + ".Name }}! An enquiry with this email is already with us. Our team will call you soon.",
@@ -194,7 +194,7 @@ nodes1.append(node("Lead score format", "@n8n/n8n-nodes-langchain.outputParserSt
 link("Lead score format", "AI lead scoring", kind="ai_outputParser")
 
 nodes1.append(node("Ollama Chat Model (optional)", "@n8n/n8n-nodes-langchain.lmChatOllama", 1,
-                   [640, 640], {
+                   [420, 560], {
                        "model": "llama3.2:3b",
                        "options": {"temperature": 0.2, "format": "json"},
                    }))
@@ -276,7 +276,7 @@ link("Email the team (turn on)", "Thank you")
 link("Is it HOT?", "Thank you", out=1)
 
 nodes1 += [
-    sticky("Note: setup", [-420, 20], 360, 520,
+    sticky("Note: setup", [-420, 60], 360, 520,
            "## AI Lead Management System\n\n**Set up once (5 min):**\n1. Make a Google Sheet from `sheet-template/leads-template.csv`, name the tab **Leads**.\n2. In **Find existing lead** and **Save lead**: pick your Google Sheets credential and paste your sheet URL.\n3. In **Google Gemini Chat Model**: add your free Gemini API key.\n4. Click **Execute workflow**, fill the form, check the sheet.\n5. **Publish**, then share the **Production URL** of the form.\n\nFull guide: README on GitHub.", 4),
     sticky("Note: duplicates", [180, 60], 400, 200,
            "### Stop duplicates\nWe look for the email in the sheet first.\n**Always Output Data** is ON in *Find existing lead*, so the flow keeps going when nothing is found.", 7),

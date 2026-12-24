@@ -209,8 +209,8 @@
       "type": "n8n-nodes-base.form",
       "typeVersion": 1,
       "position": [
-        720,
-        520
+        760,
+        660
       ],
       "webhookId": "091cbdd6-77cd-5eb9-9f81-f4df4f3f2d74"
     },
@@ -283,8 +283,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
       "typeVersion": 1,
       "position": [
-        640,
-        640
+        420,
+        560
       ]
     },
     {
@@ -531,7 +531,7 @@
       "typeVersion": 1,
       "position": [
         -420,
-        20
+        60
       ]
     },
     {
