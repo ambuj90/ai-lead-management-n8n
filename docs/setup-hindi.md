@@ -1,6 +1,6 @@
 # AI Lead Management System: पूरा setup हिंदी में
 
-Student course enquiry form भरता है। n8n देखता है कि email पहले से तो नहीं है, AI lead को **HOT / WARM / COLD** बताता है (reason और अगला step के साथ), row Google Sheet में जुड़ जाती है, और HOT lead पर team को email जा सकता है।
+Student course enquiry form भरता है। n8n देखता है कि email पहले से तो नहीं है, AI lead को **HOT / WARM / COLD** बताता है (reason और अगला step के साथ), row Google Sheet में जुड़ जाती है और student को thank you page दिखता है। वही email दोबारा आए तो "We already have your enquiry" दिखता है, दूसरी row नहीं बनती। यह repo YouTube वाली step-by-step video से बिल्कुल मेल खाता है: वही 8 nodes।
 
 आपको सिर्फ़ **Docker Desktop** install करना है। n8n Docker के अंदर चलेगा और आप उसे browser में `http://localhost:5678` पर खोलेंगे।
 
@@ -56,11 +56,12 @@ Client Secret password जैसा है, video या screenshot में �
 1. aistudio.google.com/apikey पर **Create API key**।
 2. n8n में credential **Google Gemini(PaLM) Api** बनाएँ, key paste करें।
 
-## Step 8: Workflows import करें
+## Step 8: Workflow import करें
 1. **Create workflow > ... > Import from File** में `workflows/ai-lead-management.json`।
 2. **Find existing lead** और **Save lead** में Google credential चुनें, sheet URL paste करें, Sheet = **Leads**।
 3. **Google Gemini Chat Model** में Gemini credential चुनें। Save करें।
-4. `workflows/ai-lead-assistant-chat.json` भी import करें, **Read leads** में sheet और Gemini credential सेट करें।
+
+खुद बनाना है, video की तरह? 8 nodes इस क्रम में: **On form submission** (8 fields) > **Find existing lead** (Google Sheets, Get row(s), Email filter, *Always Output Data* on) > **New lead?** (If: Email is empty) > **AI lead scoring** (Basic LLM Chain + Gemini Chat Model + Structured Output Parser, Retry On Fail, On Error: error output) > **Prepare row** (Edit Fields, JSON) > **Save lead** (Append row) > **Thank you**; और New lead? की false तरफ़ **Already registered**।
 
 ## Step 9: Test करें
 1. **Execute workflow** दबाएँ, form नए tab में खुलेगा।
@@ -74,20 +75,8 @@ Client Secret password जैसा है, video या screenshot में �
 3. Internet पर demo के लिए: `docker compose --profile tunnel up -d`, फिर `docker compose logs cloudflared` से `trycloudflare.com` वाला link लें, उसे `.env` में `N8N_PUBLIC_URL` में डालें और `docker compose up -d n8n` चलाएँ। Demo के बाद `docker compose stop cloudflared`।
 
 ## Extra
-- **Ollama (free local AI):** `docker compose --profile ollama up -d`, फिर `docker compose exec ollama ollama pull llama3.2:3b`। Ollama credential में Base URL `http://ollama:11434` डालें और Ollama node को chain के Model से जोड़ें।
-- **HOT lead पर email:** Gmail node off है। Gmail credential जोड़ें, address बदलें, right-click > Activate।
-- **Lead assistant:** chat में पूछें *"Aaj kitne HOT leads aaye?"*। यह सिर्फ़ sheet पढ़ता है।
+- **Ollama (free local AI):** `docker compose --profile ollama up -d`, फिर `docker compose exec ollama ollama pull llama3.2:3b`। Ollama credential में Base URL `http://ollama:11434` डालें, Ollama Chat Model node जोड़कर chain के Model से जोड़ें।
+- **Scoring बदलना:** **AI lead scoring** का system message बदलें (fees, HOT किसे मानें)। Form के dropdown options अपने courses के हिसाब से बदलें।
 
-## Video chapters (सुझाव)
-1. Result पहले: form भरो, sheet में row आई
-2. क्या बनाएँगे: 1 form, 1 duplicate check, 1 AI, 1 sheet
-3. Docker Desktop install
-4. docker compose से n8n चालू
-5. Google Sheet + template
-6. Google credential (Cloud Console)
-7. Gemini key
-8. Workflow import और settings
-9. HOT / WARM / COLD test, duplicate test
-10. AI fail हो तो REVIEW
-11. Publish और Production URL
-12. Lead assistant से chat
+## Video chapters
+0:00 पहले result देखिए · 1:00 पूरा flow · 1:55 Docker और n8n · 2:42 Google Sheet · 2:56 Google और Gemini की key · 4:16 Form · 7:59 Find existing lead · 8:54 New lead? · 9:26 AI lead scoring · 10:52 Prepare row · 11:36 Save lead + Form endings · 13:03 Test · 14:16 Publish

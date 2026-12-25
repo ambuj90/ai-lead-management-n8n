@@ -1,8 +1,8 @@
 # AI Lead Management System (n8n + Google Sheets + Gemini)
 
-A student fills a course enquiry form. n8n checks that the email is new, an AI scores the lead as **HOT, WARM or COLD** with a reason and the next step, the row lands in Google Sheets, and HOT leads can email your team. A second workflow lets you chat with your leads: *"Aaj kitne HOT leads aaye?"*
+A student fills a course enquiry form. n8n checks that the email is new, an AI scores the lead as **HOT, WARM or COLD** with a reason and the next step, the row lands in Google Sheets, and the student sees a thank-you page. The same email again? The student sees "We already have your enquiry" and no duplicate row is saved.
 
-Runs free on your own computer with Docker. No coding needed.
+Runs free on your own computer with Docker. No coding needed. This repo matches the Hindi step-by-step video exactly: the same 8 nodes, built from an empty canvas.
 
 ```
 Course enquiry form ─► Find existing lead ─► New lead? ──no──► "We already have your enquiry"
@@ -15,19 +15,16 @@ Course enquiry form ─► Find existing lead ─► New lead? ──no──►
                                                 ▼
                                             Save lead (Google Sheets)
                                                 ▼
-                                            Is it HOT? ──yes──► Email the team (optional)
-                                                ▼
                                             "Thank you!" page
 ```
 
 **What makes it more than a demo**
 - **No duplicate leads.** The same email can't be saved twice (case and spaces don't matter).
-- **Clean data.** Dropdowns instead of free text, phone saved as digits only, email in small letters, time in India time.
-- **A lead is never lost.** If the AI is down, it retries once, then saves the lead as **REVIEW** for a human.
+- **Clean data.** Dropdowns instead of free text, email saved in small letters.
+- **A lead is never lost.** If the AI fails, it retries, then saves the lead as **REVIEW** for a human.
 - **Fixed AI format.** The AI must answer with `lead_status`, `lead_score`, `reason`, `next_action`. No free-text guessing.
-- **Free local AI option.** Swap Gemini for Ollama (runs on your computer, nothing leaves it).
 
-> Video walkthrough (Hindi): coming soon on [YouTube @ambujsharma7642](https://www.youtube.com/@ambujsharma7642)
+> Video walkthrough (Hindi): [YouTube @ambujsharma7642](https://www.youtube.com/@ambujsharma7642)
 
 ---
 
@@ -127,7 +124,7 @@ The Client Secret is like a password: never show it in a video or screenshot. In
 
 Keep the key private. The free tier has daily limits, which is plenty for a demo.
 
-## Step 8: Import the workflows
+## Step 8: Import the workflow
 
 1. In n8n: **Create workflow** > the **...** menu at the top right > **Import from File** > `workflows/ai-lead-management.json`.
 2. Open **Find existing lead**: choose your Google Sheets credential, set **Document** to *By URL* and paste your sheet URL, Sheet = **Leads**.
@@ -135,9 +132,9 @@ Keep the key private. The free tier has daily limits, which is plenty for a demo
 4. Open **Google Gemini Chat Model**: choose your Gemini credential.
 5. Save (Ctrl+S).
 
-Repeat with `workflows/ai-lead-assistant-chat.json` (set the sheet in **Read leads** and the Gemini credential).
-
 > After import, n8n leaves credentials empty. Open each node with a red warning and pick the right credential.
+
+Prefer to build it yourself like in the video? The 8 nodes, in order: **On form submission** (8 fields) > **Find existing lead** (Google Sheets, Get row(s), filter Email, *Always Output Data* on) > **New lead?** (If: Email is empty) > **AI lead scoring** (Basic LLM Chain + Gemini Chat Model + Structured Output Parser, Retry On Fail, On Error: continue using error output) > **Prepare row** (Edit Fields, JSON) > **Save lead** (Append row, Map Automatically) > **Thank you** (Form Ending); and on the *false* side of New lead? > **Already registered** (Form Ending).
 
 ## Step 9: Test it
 
@@ -170,13 +167,7 @@ For a permanent link, use n8n Cloud or a small VPS with a domain.
 docker compose --profile ollama up -d
 docker compose exec ollama ollama pull llama3.2:3b
 ```
-In n8n create an **Ollama** credential with Base URL **`http://ollama:11434`** (not localhost, because n8n runs inside Docker). In the workflow, connect **Ollama Chat Model (optional)** to the **Model** input of *AI lead scoring* and delete the Gemini connection. Small local models are slower and a bit less accurate than Gemini.
-
-### Email the team for HOT leads
-The **Email the team (turn on)** node is off. Add a Gmail credential (same Google Cloud project, also enable the **Gmail API**), change `admissions@example.com` to your address, then right-click the node > **Activate**.
-
-### Chat with your leads
-Open *AI Lead Assistant (chat)* and click **Open chat** at the bottom. Ask: *"Show WARM leads for AI & ML"*, *"Which leads are still Pending?"*. It can only read the sheet.
+In n8n create an **Ollama** credential with Base URL **`http://ollama:11434`** (not localhost, because n8n runs inside Docker). Add an **Ollama Chat Model** node, connect it to the **Model** input of *AI lead scoring* and delete the Gemini connection. Small local models are slower and a bit less accurate than Gemini.
 
 ### Change how leads are scored
 Open **AI lead scoring** and edit the system message (course fees, what counts as HOT). Change the dropdown options in the form node to your own courses.
@@ -201,23 +192,19 @@ Open **AI lead scoring** and edit the system message (course fees, what counts a
 
 ## How it was tested
 
-Tested on **n8n 2.50.20** with stand-ins for Google Sheets and the Gemini API (`test/`): HOT, WARM and COLD leads, the same email twice (different case), the AI failing (retry, then REVIEW), Indian time format, the thank-you and "already registered" pages, and the chat assistant reading the sheet. **14 of 14 checks pass.** Also run once on a real Mac (M4) with real Google Sheets and a real Gemini key on 24 Dec 2026: a HOT lead (score 95), a COLD test lead and a duplicate email all behaved as expected.
-
-To run the tests yourself you need Node 24 and n8n 2.50.x; see `test/restart.sh` and `test/run_tests.py`.
+Built and run on **n8n 2.50.20** while recording the video: a HOT lead (score 95) saved to the sheet with the thank-you page, the same email again in capital letters going to "Already registered" with no new row, and the AI error path saving a REVIEW row. The earlier version of this workflow also ran on a real Mac with real Google Sheets and a real Gemini key on 24 Dec 2026.
 
 ## Project structure
 
 ```
 workflows/
-  ai-lead-management.json        form > duplicate check > AI score > sheet > alert > thank you
-  ai-lead-assistant-chat.json    chat with your leads (read-only AI agent)
+  ai-lead-management.json        form > duplicate check > AI score > sheet > thank you
 sheet-template/
   leads-template.csv             headers only
   sample-leads.csv               3 made-up leads for a demo
 docker-compose.yml               n8n (+ optional Ollama and Cloudflare tunnel)
 .env.example                     settings to copy into .env
 docs/setup-hindi.md              same steps in Hindi
-test/                            mock server and end-to-end tests
 ```
 
 All names, phone numbers and emails in this repo are made up.
